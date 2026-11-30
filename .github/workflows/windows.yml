@@ -13,8 +13,8 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: npm ci
@@ -42,8 +42,9 @@ jobs:
           if ($p.HasExited) { throw "App window exited early (code $($p.ExitCode))" }
           Stop-Process $p.Id -Force
           $env:ELECTRON_RUN_AS_NODE = "1"
-          & $exe .github/smoke.js
-          if ($LASTEXITCODE -ne 0) { throw "Download smoke test failed" }
+          # A GUI exe does not block PowerShell; wait for it explicitly.
+          $s = Start-Process $exe -ArgumentList ".github/smoke.js" -NoNewWindow -Wait -PassThru
+          if ($s.ExitCode -ne 0) { throw "Download smoke test failed (code $($s.ExitCode))" }
 
       - name: Publish release
         env:
