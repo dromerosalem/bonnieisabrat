@@ -74,6 +74,8 @@ function runDownload(job, format) {
   return new Promise((resolve, reject) => {
     job.step = format;
     const args = ['--newline', '--progress-template', 'download:%(progress._percent_str)s', '--no-playlist'];
+    // The desktop app has no node/deno on PATH; it passes its own runtime for YouTube's JS challenge.
+    if (process.env.YT_DLP_JS) args.push('--js-runtimes', process.env.YT_DLP_JS);
     if (format === 'mp4') {
       // AAC audio when available: Opus-in-MP4 won't play in QuickTime/iOS; video stream stays the best one.
       args.push('-f', 'bv*+ba[ext=m4a]/bv*+ba/b','--merge-output-format', 'mp4', '--remux-video', 'mp4');
@@ -81,7 +83,9 @@ function runDownload(job, format) {
       args.push('-f', 'ba/b', '-x', '--audio-format', 'mp3', '--audio-quality', '0');
     }
     args.push('-o', '%(title).150B [%(id)s].%(ext)s', '-P', job.dir, '--', job.url);
-    const child = spawn(ytDlp, args);
+    // windowsHide: no console window flashing up in the desktop app.
+    const env = process.env.YT_DLP_JS ? { ...process.env, ELECTRON_RUN_AS_NODE: '1' } : process.env;
+    const child = spawn(ytDlp, args, { windowsHide: true, env });
     let stderr = '';
     const handleData = (chunk) => {
       const text = chunk.toString();

@@ -1,6 +1,0 @@
-services:
-  - type: web
-    name: bonnieisabrat
-    runtime: docker
-    plan: free
-    autoDeploy: true

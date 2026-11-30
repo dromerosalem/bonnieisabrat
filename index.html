@@ -189,6 +189,9 @@
       .error { color: #a51d2d; white-space: pre-wrap; margin: 1rem 0 0; }
       .error:empty { display: none; }
 
+      @media (max-height: 820px) {
+        .hero { max-height: 200px; }
+      }
       @media (max-width: 480px) {
         .formats { grid-template-columns: 1fr; }
         .inner { padding: 0 .5rem; }
@@ -229,15 +232,15 @@
           <button id="download">Download my files</button>
         </form>
         <p class="note">
-          MP4 keeps the original streams (up to 4K/8K). Some very high-res videos use
-          VP9/AV1, which QuickTime may not play — use VLC or IINA.
+          Files land in your Downloads folder. MP4 keeps the best quality (up to 4K/8K);
+          if a very high-res video won't play, open it in VLC.
         </p>
         <section id="status" aria-live="polite" hidden>
           <progress id="progress" max="100" value="0"></progress>
           <p id="statusText"></p>
         </section>
         <section class="results" id="results" hidden>
-          <h2>Your downloads</h2>
+          <h2>Saved to your Downloads</h2>
           <div id="links"></div>
         </section>
         <p class="error" id="error" role="alert"></p>
@@ -259,6 +262,7 @@
         results.hidden = true;
         button.disabled = true;
         status.hidden = false;
+        status.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         links.innerHTML = '';
         try {
           const body = {
@@ -292,11 +296,12 @@
         button.disabled = false;
         if (job.status === 'error') return error.textContent = job.error;
         results.hidden = false;
+        results.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         job.files.forEach(file => {
           const link = document.createElement('a');
           link.href = file.url;
           link.download = file.name;
-          link.textContent = 'Download ' + file.name;
+          link.textContent = file.name;
           links.append(link);
           link.click();
         });

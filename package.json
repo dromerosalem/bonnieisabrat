@@ -1,1 +1,44 @@
-{"scripts":{"start":"node server.js","test":"node --test"}}
+{
+  "name": "plushie-downloader",
+  "version": "1.0.0",
+  "description": "Plushie Downloader: save YouTube videos as MP4 or MP3",
+  "author": "Plushie",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "serve": "node server.js",
+    "test": "node --test",
+    "dist": "electron-builder --win --publish never"
+  },
+  "build": {
+    "appId": "com.plushie.downloader",
+    "productName": "Plushie Downloader",
+    "files": [
+      "main.js",
+      "server.js",
+      "index.html",
+      "assets/**"
+    ],
+    "extraResources": [
+      {
+        "from": "bin/win",
+        "to": "bin"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png",
+      "artifactName": "Plushie-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "runAfterFinish": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  }
+}

@@ -1,8 +1,5 @@
 {
-  "redirects": [
-    { "source": "/files/:path*", "destination": "https://bonnieisabrat.onrender.com/files/:path*", "permanent": false }
-  ],
-  "rewrites": [
-    { "source": "/(.*)", "destination": "https://bonnieisabrat.onrender.com/$1" }
-  ]
+  "installCommand": "echo no install needed",
+  "buildCommand": "cp -r assets site/assets",
+  "outputDirectory": "site"
 }

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Plushie Downloader for Windows</title>
+    <meta name="description" content="A cosy Windows app that saves YouTube videos as MP4 or MP3.">
+    <meta name="theme-color" content="#fbe4ea">
+    <link rel="icon" href="/assets/icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --bg: #fbe4ea; --surface: #fffaf7; --soft: #fdeef2; --ink: #3a1830; --muted: #7a4a60;
+        --accent: #c42f68; --seam: #f2b8ca; --mint: #cdeedd; --radius: 32px;
+        --display: "Bricolage Grotesque", ui-rounded, system-ui, sans-serif;
+        font: 17px/1.5 "Figtree", ui-rounded, system-ui, sans-serif;
+        color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 5vh 1rem; }
+      main {
+        position: relative; width: min(640px, 100%); padding: 1.25rem 1.25rem 2rem;
+        background: var(--surface); border-radius: var(--radius);
+        box-shadow: 0 2px 0 #f6cbd8, 0 30px 60px -30px #c42f6840;
+      }
+      main::before {
+        content: ""; position: absolute; inset: 10px; pointer-events: none;
+        border: 2px dashed var(--seam); border-radius: calc(var(--radius) - 10px);
+      }
+      .inner { padding: 0 1.25rem; }
+      .hero {
+        display: block; width: 100%; aspect-ratio: 3 / 2; max-height: 300px; object-fit: cover;
+        border-radius: calc(var(--radius) - 14px); background: var(--soft);
+        animation: enter .7s cubic-bezier(.2, .8, .2, 1) both;
+      }
+      @keyframes enter { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+      .eyebrow {
+        display: inline-block; margin: 1.5rem 0 .5rem; padding: .2rem .75rem; border-radius: 99px;
+        background: var(--mint); font-size: .8rem; font-weight: 600;
+      }
+      h1 { font-family: var(--display); letter-spacing: -.03em; line-height: 1.05; margin: 0 0 .5rem; font-size: clamp(2rem, 6vw, 2.75rem); }
+      h1 em { font-style: normal; color: var(--accent); }
+      .lede { margin: 0 0 1.5rem; color: var(--muted); }
+      .button {
+        display: block; text-align: center; padding: 1rem 1.5rem; border-radius: 99px;
+        background: var(--accent); color: #fff; font-weight: 700; font-size: 1.1rem; text-decoration: none;
+        box-shadow: 0 4px 0 #8f1f4a; transition: transform .15s, box-shadow .15s, filter .15s;
+      }
+      .button:hover { transform: translateY(-1px); filter: brightness(1.06); }
+      .button:active { transform: translateY(3px); box-shadow: 0 1px 0 #8f1f4a; }
+      .button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+      .meta { text-align: center; color: var(--muted); font-size: .88rem; margin: .75rem 0 1.5rem; }
+      ol { margin: 0; padding: 1.25rem 1.25rem 1.25rem 2.5rem; border-radius: 24px; background: var(--soft); }
+      li + li { margin-top: .5rem; }
+      li strong { font-weight: 700; }
+      @media (max-width: 480px) { .inner { padding: 0 .5rem; } }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img class="hero" src="/assets/plush-hero.jpg" alt="A plush teddy bear, bunny and dinosaur cuddled on a pink blanket">
+      <div class="inner">
+        <span class="eyebrow">For Windows 10 &amp; 11 · MP4 &amp; MP3</span>
+        <h1>Plushie Downloader for <em>Windows</em></h1>
+        <p class="lede">Paste a YouTube link and your plushies save it to your Downloads folder as a video or a song.</p>
+        <a class="button" href="https://github.com/dromerosalem/bonnieisabrat/releases/latest/download/Plushie-Setup.exe">Download for Windows</a>
+        <p class="meta">Plushie-Setup.exe · free · installs in a few seconds</p>
+        <ol>
+          <li>Open <strong>Plushie-Setup.exe</strong> from your Downloads.</li>
+          <li>If Windows says “Windows protected your PC”, click <strong>More info</strong>, then <strong>Run anyway</strong>. This happens only once.</li>
+          <li>Plushie opens by itself. Next time, find it on your desktop or in the Start menu.</li>
+        </ol>
+      </div>
+    </main>
+  </body>
+</html>
