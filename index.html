@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Plushie Downloader · YouTube to MP4 and MP3</title>
+    <meta name="description" content="Paste a YouTube link and save it as an MP4 video or an MP3 song, up to 4K/8K.">
+    <meta name="theme-color" content="#fbe4ea">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧸</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap" rel="stylesheet">
+    <style>
+      /* taste deal: kind software (consumer tool) · palette: client colours, blush + aubergine + raspberry · type: bricolage · radius: round */
+      :root {
+        --bg: #fbe4ea;
+        --surface: #fffaf7;
+        --soft: #fdeef2;
+        --ink: #3a1830;
+        --muted: #7a4a60;
+        --accent: #c42f68;
+        --accent-ink: #fff;
+        --seam: #f2b8ca;
+        --mint: #cdeedd;
+        --radius: 32px;
+        --display: "Bricolage Grotesque", ui-rounded, system-ui, sans-serif;
+        --text: "Figtree", ui-rounded, system-ui, sans-serif;
+        font: 17px/1.5 var(--text);
+        color: var(--ink);
+        background: var(--bg);
+        -webkit-font-smoothing: antialiased;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 5vh 1rem; }
+
+      main {
+        position: relative;
+        width: min(640px, 100%);
+        padding: 1.25rem 1.25rem 2rem;
+        background: var(--surface);
+        border-radius: var(--radius);
+        box-shadow: 0 2px 0 #f6cbd8, 0 30px 60px -30px #c42f6840;
+      }
+      /* the stitched seam of a stuffed toy */
+      main::before {
+        content: "";
+        position: absolute;
+        inset: 10px;
+        border: 2px dashed var(--seam);
+        border-radius: calc(var(--radius) - 10px);
+        pointer-events: none;
+      }
+      .inner { padding: 0 1.25rem; }
+
+      .hero {
+        display: block;
+        width: 100%;
+        aspect-ratio: 3 / 2;
+        max-height: 300px;
+        object-fit: cover;
+        border-radius: calc(var(--radius) - 14px);
+        background: var(--soft);
+        animation: enter .7s cubic-bezier(.2, .8, .2, 1) both;
+      }
+      @keyframes enter { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+
+      .eyebrow {
+        display: inline-block;
+        margin: 1.5rem 0 .5rem;
+        padding: .2rem .75rem;
+        border-radius: 99px;
+        background: var(--mint);
+        font-size: .8rem;
+        font-weight: 600;
+        letter-spacing: .02em;
+      }
+      h1, h2 { font-family: var(--display); letter-spacing: -.03em; line-height: 1.05; }
+      h1 { margin: 0 0 .5rem; font-size: clamp(2rem, 6vw, 2.75rem); font-weight: 700; }
+      h1 em { font-style: normal; color: var(--accent); }
+      .lede { margin: 0 0 1.5rem; color: var(--muted); }
+
+      label[for="url"] { display: block; font-weight: 600; margin-bottom: .4rem; }
+      .url {
+        width: 100%;
+        padding: .9rem 1.1rem;
+        border: 2px solid var(--seam);
+        border-radius: 99px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        transition: border-color .2s, box-shadow .2s;
+      }
+      .url::placeholder { color: #b48c9d; }
+      .url:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px #c42f6826; }
+
+      fieldset { border: 0; padding: 0; margin: 1.25rem 0; }
+      legend { font-weight: 600; margin-bottom: .5rem; padding: 0; }
+      .formats { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+      .format {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        padding: .6rem;
+        border: 2px solid var(--seam);
+        border-radius: 24px;
+        background: #fff;
+        cursor: pointer;
+        transition: transform .2s, border-color .2s, background .2s;
+      }
+      .format:hover { transform: translateY(-2px); }
+      .format:has(:checked) { border-color: var(--accent); background: var(--soft); }
+      .format:has(:focus-visible) { box-shadow: 0 0 0 4px #c42f6840; }
+      .format input { position: absolute; opacity: 0; pointer-events: none; }
+      .format img { width: 64px; height: 64px; border-radius: 18px; object-fit: cover; background: var(--soft); flex: none; }
+      .format strong { display: block; font-family: var(--display); font-size: 1.15rem; }
+      .format small { color: var(--muted); font-size: .85rem; }
+      .format .tick {
+        margin-left: auto;
+        width: 26px; height: 26px;
+        border-radius: 50%;
+        border: 2px solid var(--seam);
+        display: grid; place-items: center;
+        color: transparent;
+        font-size: .9rem;
+        flex: none;
+        transition: background .2s, color .2s, border-color .2s;
+      }
+      .format:has(:checked) .tick { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+      button {
+        width: 100%;
+        padding: 1rem 1.5rem;
+        border: 0;
+        border-radius: 99px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font: 700 1.05rem var(--text);
+        cursor: pointer;
+        box-shadow: 0 4px 0 #8f1f4a;
+        transition: transform .15s, box-shadow .15s, filter .15s;
+      }
+      button:hover { transform: translateY(-1px); filter: brightness(1.06); }
+      button:active { transform: translateY(3px); box-shadow: 0 1px 0 #8f1f4a; }
+      button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+      button:disabled { opacity: .6; cursor: wait; transform: none; }
+
+      .note { font-size: .88rem; color: var(--muted); margin: 1.25rem 0 0; }
+
+      #status { margin-top: 1.5rem; }
+      progress {
+        appearance: none;
+        width: 100%;
+        height: 18px;
+        border: 0;
+        border-radius: 99px;
+        background: var(--soft);
+        overflow: hidden;
+      }
+      progress::-webkit-progress-bar { background: var(--soft); border-radius: 99px; }
+      progress::-webkit-progress-value {
+        border-radius: 99px;
+        background: repeating-linear-gradient(-45deg, var(--accent) 0 10px, #e0548a 10px 20px);
+        background-size: 28px 28px;
+        animation: stripes 1s linear infinite;
+        transition: width .4s;
+      }
+      progress::-moz-progress-bar { border-radius: 99px; background: var(--accent); }
+      @keyframes stripes { to { background-position: 28px 0; } }
+      #statusText { margin: .5rem 0 0; font-weight: 600; }
+
+      .results { margin-top: 1.5rem; padding: 1.25rem; border-radius: 24px; background: var(--mint); }
+      .results h2 { margin: 0 0 .75rem; font-size: 1.4rem; }
+      .results a {
+        display: block;
+        margin: .5rem 0 0;
+        padding: .7rem 1rem;
+        border-radius: 16px;
+        background: #fff;
+        color: var(--ink);
+        font-weight: 600;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+        transition: transform .2s;
+      }
+      .results a:hover { transform: translateY(-2px); }
+      .results a::before { content: "💗 "; }
+
+      .error { color: #a51d2d; white-space: pre-wrap; margin: 1rem 0 0; }
+      .error:empty { display: none; }
+
+      @media (max-width: 480px) {
+        .formats { grid-template-columns: 1fr; }
+        .inner { padding: 0 .5rem; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img class="hero" src="/assets/plush-hero.jpg" alt="A plush teddy bear, bunny and dinosaur cuddled on a pink blanket">
+      <div class="inner">
+        <span class="eyebrow">Up to 4K/8K · MP4 &amp; MP3</span>
+        <h1>Hug a YouTube video <em>home</em></h1>
+        <p class="lede">Paste a link, pick a format, and your plushies fetch the file for you.</p>
+        <form id="form">
+          <label for="url">YouTube link</label>
+          <input class="url" id="url" name="url" type="text" inputmode="url"
+            autocomplete="off" required placeholder="https://www.youtube.com/watch?v=...">
+          <fieldset>
+            <legend>Formats</legend>
+            <div class="formats">
+              <label class="format">
+                <input type="checkbox" name="mp4" checked>
+                <img src="/assets/plush-bunny.jpg" alt="">
+                <span><strong>MP4</strong><small>Video</small></span>
+                <span class="tick" aria-hidden="true">✓</span>
+              </label>
+              <label class="format">
+                <input type="checkbox" name="mp3">
+                <img src="/assets/plush-bear.jpg" alt="">
+                <span><strong>MP3</strong><small>Audio only</small></span>
+                <span class="tick" aria-hidden="true">✓</span>
+              </label>
+            </div>
+          </fieldset>
+          <button id="download">Download my files</button>
+        </form>
+        <p class="note">
+          MP4 keeps the original streams (up to 4K/8K). Some very high-res videos use
+          VP9/AV1, which QuickTime may not play — use VLC or IINA.
+        </p>
+        <section id="status" aria-live="polite" hidden>
+          <progress id="progress" max="100" value="0"></progress>
+          <p id="statusText"></p>
+        </section>
+        <section class="results" id="results" hidden>
+          <h2>Your downloads</h2>
+          <div id="links"></div>
+        </section>
+        <p class="error" id="error" role="alert"></p>
+      </div>
+    </main>
+    <script>
+      const form = document.querySelector('#form');
+      const button = document.querySelector('#download');
+      const status = document.querySelector('#status');
+      const bar = document.querySelector('#progress');
+      const statusText = document.querySelector('#statusText');
+      const results = document.querySelector('#results');
+      const links = document.querySelector('#links');
+      const error = document.querySelector('#error');
+
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        error.textContent = '';
+        results.hidden = true;
+        button.disabled = true;
+        status.hidden = false;
+        links.innerHTML = '';
+        try {
+          const body = {
+            url: form.url.value,
+            mp4: form.mp4.checked,
+            mp3: form.mp3.checked
+          };
+          const response = await fetch('/api/jobs', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+          const data = await response.json();
+          if (!response.ok) throw Error(data.error);
+          await poll(data.id);
+        } catch (err) {
+          error.textContent = err.message;
+          status.hidden = true;
+          button.disabled = false;
+        }
+      });
+
+      async function poll(id) {
+        const response = await fetch('/api/jobs/' + id);
+        const job = await response.json();
+        bar.value = job.progress || 0;
+        statusText.textContent = job.status === 'running'
+          ? `Fetching your ${job.step === 'mp4' ? 'video' : 'audio'}… ${Math.round(job.progress)}%`
+          : job.status === 'error' ? job.error : 'All done!';
+        if (job.status === 'running') return setTimeout(() => poll(id), 700);
+        button.disabled = false;
+        if (job.status === 'error') return error.textContent = job.error;
+        results.hidden = false;
+        job.files.forEach(file => {
+          const link = document.createElement('a');
+          link.href = file.url;
+          link.download = file.name;
+          link.textContent = 'Download ' + file.name;
+          links.append(link);
+          link.click();
+        });
+      }
+    </script>
+  </body>
+</html>
