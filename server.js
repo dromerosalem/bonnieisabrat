@@ -228,6 +228,7 @@ const sweep = setInterval(() => {
 sweep.unref();
 
 if (require.main === module) {
-  server.listen(PORT, '127.0.0.1', () => console.log(`Listening on http://127.0.0.1:${PORT}`));
+  const host = process.env.HOST || '127.0.0.1';
+  server.listen(PORT, host, () => console.log(`Listening on http://${host}:${PORT}`));
 }
 module.exports = { isYouTubeUrl, normalizeUrl, contentDisposition, server };
